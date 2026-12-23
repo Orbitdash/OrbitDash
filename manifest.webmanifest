@@ -1,0 +1,26 @@
+{
+  "name": "Orbit Dash",
+  "short_name": "Orbit Dash",
+  "description": "Ein Tap, fünf Welten, dein Rekord.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080b2c",
+  "theme_color": "#080b2c",
+  "icons": [
+    {
+      "src": "bilder/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "bilder/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
