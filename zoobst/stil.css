@@ -1,0 +1,101 @@
+/* Zoobst: Nachtgrün, Obstfarben, Schilder wie Obstaufkleber. --e = eine Spieleinheit in Pixeln */
+@font-face { font-family: "Archivo Black Z"; src: url(schrift/archivo-black.woff) format("woff"); font-display: swap; }
+@font-face { font-family: "DM Sans Z"; src: url(schrift/dm-sans-500.woff) format("woff"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "DM Sans Z"; src: url(schrift/dm-sans-800.woff) format("woff"); font-weight: 800; font-display: swap; }
+:root { --e: 1px; --oben: 0; --mitteY: 250; --fuss: 604; --nacht: #0a1c1a; --tafel: #12322c; --tafel2: #1b463d; --creme: #fff6e3; --leise: #b9d0c2; --zitrone: #ffd93b; --zitroneTief: #d99a12; --tinte: #15322c; --kirsche: #e0304a; color-scheme: dark; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--nacht); overscroll-behavior: none; }
+body { position: fixed; top: 0; right: 0; bottom: 0; left: 0; color: var(--creme); font: 500 calc(var(--e) * 15)/1.42 "DM Sans Z", system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, canvas:focus-visible, input:focus-visible { outline: calc(var(--e) * 3) solid var(--zitrone); outline-offset: calc(var(--e) * 2); }
+canvas#leinwand:focus { outline: none; }
+svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; display: block; }
+h1, h2, p { margin: 0; }
+h2, .gross, #punkte, #kartePunkte, .aufkleber { font-family: "Archivo Black Z", "Arial Black", system-ui, sans-serif; font-weight: 400; }
+
+#haus { position: absolute; top: -2%; right: -2%; bottom: -2%; left: -2%; background: url(bilder/haus-hoch.webp) 50% 40%/cover; }
+@media (min-aspect-ratio: 9/10) { #haus { background-image: url(bilder/haus-quer.webp); } }
+#leinwand { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none; }
+.saeule { position: absolute; left: 50%; width: calc(var(--e) * 393); max-width: 100%; transform: translateX(-50%); }
+
+/* Kopfzeile im Spiel */
+#kopf { top: calc(var(--oben) * 1px); height: calc(var(--e) * 66); pointer-events: none; }
+#kopf button { pointer-events: auto; position: absolute; top: calc(var(--e) * 11); }
+.rund { width: calc(var(--e) * 44); height: calc(var(--e) * 44); border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(8, 30, 27, .62); box-shadow: inset 0 0 0 calc(var(--e) * 1.5) rgba(255, 246, 227, .16); }
+.rund svg { width: 54%; height: 54%; }
+.rund:active { transform: scale(.94); }
+#pauseKnopf { left: calc(var(--e) * 14); }
+#blitzKnopf { left: calc(var(--e) * 66); color: var(--zitrone); }
+#blitzKnopf .ring { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(-90deg); stroke-width: 3.6; }
+#blitzKnopf .ring circle { stroke: rgba(255, 217, 59, .18); }
+#blitzKnopf #blitzRing { stroke: var(--zitrone); stroke-dasharray: 132; stroke-dashoffset: 132; transition: stroke-dashoffset .3s; }
+#blitzKnopf .bolzen { width: 58%; height: 58%; }
+#blitzKnopf b { position: absolute; right: calc(var(--e) * -5); top: calc(var(--e) * -3); min-width: calc(var(--e) * 19); height: calc(var(--e) * 19); border-radius: calc(var(--e) * 10); background: var(--zitrone); color: var(--tinte); font: 800 calc(var(--e) * 12)/calc(var(--e) * 19) "DM Sans Z", sans-serif; text-align: center; }
+#blitzKnopf.leer { color: rgba(255, 246, 227, .42); } #blitzKnopf.leer b { display: none; }
+#blitzKnopf.an { background: var(--zitrone); color: var(--tinte); }
+#blitzKnopf.ruf { box-shadow: 0 0 0 calc(var(--e) * 5) rgba(255, 217, 59, .28), 0 0 calc(var(--e) * 26) rgba(255, 217, 59, .75); animation: ruf .7s ease-in-out infinite alternate; } @keyframes ruf { to { transform: scale(1.16); } }
+#stand { position: absolute; left: calc(var(--e) * 116); right: calc(var(--e) * 76); top: calc(var(--e) * 8); text-align: center; text-shadow: 0 calc(var(--e) * 2) calc(var(--e) * 8) rgba(3, 16, 14, .7); }
+#punkte { display: block; font-size: calc(var(--e) * 33); line-height: 1.05; font-feature-settings: "tnum"; }
+#punkte.hopp { animation: hopp .28s; } @keyframes hopp { 40% { transform: scale(1.13); } }
+#rekordZeile { font-size: calc(var(--e) * 13); color: var(--leise); line-height: 1.35; }
+#danach { position: absolute; right: calc(var(--e) * 14); top: calc(var(--e) * 2); width: calc(var(--e) * 48); height: calc(var(--e) * 48); }
+#danach span { position: absolute; left: -20%; right: -20%; top: 97%; text-align: center; font-size: calc(var(--e) * 11.5); line-height: 1.1; color: var(--leise); text-shadow: 0 1px 4px #03100e; }
+#hinweis { top: calc((var(--oben) + var(--mitteY)) * 1px); text-align: center; font: 400 calc(var(--e) * 19)/1.25 "Archivo Black Z", sans-serif; text-shadow: 0 calc(var(--e) * 2) calc(var(--e) * 10) #03100e, 0 0 calc(var(--e) * 3) #03100e; pointer-events: none; opacity: 0; transition: opacity .3s; padding: 0 calc(var(--e) * 46); }
+#hinweis.da { opacity: 1; }
+
+/* Startbildschirm */
+#start { top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(var(--e) * 26 + env(safe-area-inset-top)) calc(var(--e) * 24) calc(var(--e) * 20 + env(safe-area-inset-bottom)); pointer-events: none; }
+#start > * { pointer-events: auto; }
+h1 { position: relative; width: calc(var(--e) * 340); line-height: 0; } h1 img { width: 100%; height: auto; }
+.pupille { position: absolute; width: 6.6%; padding-top: 6.6%; border-radius: 50%; background: #1c1214; transform: translate(-50%, -50%) translate(var(--bx, 0), var(--by, 0)); }
+.pupille::after { content: ""; position: absolute; left: 18%; top: 16%; width: 32%; height: 32%; border-radius: 50%; background: #fff; }
+.links { left: 24.53%; top: 47%; } .rechts { left: 41.05%; top: 50%; }
+#spruch { font: 400 calc(var(--e) * 20)/1.2 "Archivo Black Z", sans-serif; margin-top: calc(var(--e) * 10); text-shadow: 0 2px 10px #03100e; }
+#start .unten { margin-top: auto; width: 100%; padding: calc(var(--e) * 16); border-radius: calc(var(--e) * 30); background: rgba(10, 34, 30, .86); box-shadow: 0 calc(var(--e) * 14) calc(var(--e) * 40) rgba(2, 12, 10, .55), inset 0 0 0 calc(var(--e) * 1.5) rgba(255, 246, 227, .10); }
+.gross { display: block; width: 100%; min-height: calc(var(--e) * 60); border-radius: calc(var(--e) * 30); background: var(--zitrone); color: var(--tinte); font-size: calc(var(--e) * 23); box-shadow: 0 calc(var(--e) * 5) 0 var(--zitroneTief), inset 0 calc(var(--e) * 2) 0 rgba(255, 255, 255, .55); }
+.gross:active { transform: translateY(calc(var(--e) * 3)); box-shadow: 0 calc(var(--e) * 2) 0 var(--zitroneTief), inset 0 calc(var(--e) * 2) 0 rgba(255, 255, 255, .55); }
+.zweit { display: flex; width: 100%; min-height: calc(var(--e) * 52); align-items: center; justify-content: center; border-radius: calc(var(--e) * 26); background: var(--tafel2); font-weight: 800; font-size: calc(var(--e) * 16); margin-top: calc(var(--e) * 14); }
+.zweit svg { width: calc(var(--e) * 24); height: calc(var(--e) * 24); margin-right: calc(var(--e) * 10); } .zweit small { display: block; font-weight: 500; font-size: calc(var(--e) * 13); color: var(--leise); line-height: 1.2; } .zweit span { text-align: left; line-height: 1.2; }
+.zweit:active, nav button:active { filter: brightness(1.2); }
+nav { display: flex; margin-top: calc(var(--e) * 10); } nav button { flex: 1; min-height: calc(var(--e) * 46); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: calc(var(--e) * 15); color: var(--leise); } nav svg { width: calc(var(--e) * 22); height: calc(var(--e) * 22); margin-right: calc(var(--e) * 8); }
+
+/* Aufkleber wie auf Obst */
+.aufkleber { display: inline-block; background: var(--creme); color: var(--tinte); border-radius: 50%; padding: calc(var(--e) * 13) calc(var(--e) * 34) calc(var(--e) * 15); font-size: calc(var(--e) * 27); line-height: 1.1; box-shadow: 0 calc(var(--e) * 4) 0 rgba(0, 0, 0, .35); }
+
+/* Fund */
+#fund { z-index: 2; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(6, 24, 21, .90); display: flex; overflow: hidden; }
+#fund .strahlen { position: absolute; left: 50%; top: 40%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; background: repeating-conic-gradient(from 0deg, var(--farbe, #ffd93b) 0 9deg, transparent 9deg 18deg); opacity: .17; animation: dreh 60s linear infinite; -webkit-mask: radial-gradient(closest-side, #000 8%, transparent 46%); mask: radial-gradient(closest-side, #000 8%, transparent 46%); }
+@keyframes dreh { to { transform: rotate(360deg); } }
+.mitte { top: 50%; transform: translate(-50%, -50%); text-align: center; padding: 0 calc(var(--e) * 26); }
+#fundTitel { font: 400 calc(var(--e) * 20)/1 "Archivo Black Z", sans-serif; color: var(--zitrone); }
+#fundBild { width: calc(var(--e) * 320); height: calc(var(--e) * 290); display: block; margin: calc(var(--e) * 4) auto calc(var(--e) * -4); animation: ploppen .5s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes ploppen { from { transform: scale(.3); opacity: 0; } }
+#fundAus { font-weight: 800; font-size: calc(var(--e) * 18); margin-top: calc(var(--e) * 14); } #fundSpruch { font-size: calc(var(--e) * 17); color: var(--leise); margin: calc(var(--e) * 4) 0 calc(var(--e) * 26); }
+
+/* Ergebnis */
+#karte { top: 0; bottom: 0; display: flex; align-items: center; padding: calc(var(--e) * 20); }
+#karte .innen { width: 100%; background: var(--tafel); border-radius: calc(var(--e) * 34); padding: calc(var(--e) * 24) calc(var(--e) * 22) calc(var(--e) * 22); text-align: center; box-shadow: 0 calc(var(--e) * 20) calc(var(--e) * 60) rgba(2, 12, 10, .7), inset 0 0 0 calc(var(--e) * 1.5) rgba(255, 246, 227, .12); animation: hoch .36s cubic-bezier(.2, 1.2, .4, 1); }
+@keyframes hoch { from { transform: translateY(calc(var(--e) * 60)); opacity: 0; } }
+#karteTitel { font-size: calc(var(--e) * 21); } #kartePunkte { font-size: calc(var(--e) * 62); line-height: 1.1; color: var(--zitrone); } #karteRekord { color: var(--leise); } #karteRekord.neu { color: var(--creme); font-weight: 800; font-size: calc(var(--e) * 18); }
+.best { display: flex; align-items: center; background: rgba(6, 24, 21, .55); border-radius: calc(var(--e) * 24); margin: calc(var(--e) * 16) 0 calc(var(--e) * 20); padding: calc(var(--e) * 8) calc(var(--e) * 16) calc(var(--e) * 8) calc(var(--e) * 8); text-align: left; } .best canvas { width: calc(var(--e) * 108); height: calc(var(--e) * 98); margin-right: calc(var(--e) * 12); flex: none; }
+.best small { display: block; color: var(--leise); font-size: calc(var(--e) * 13); } .best strong { display: block; font: 400 calc(var(--e) * 20)/1.2 "Archivo Black Z", sans-serif; } .best span { display: block; color: var(--leise); font-size: calc(var(--e) * 14); }
+.paar { display: flex; } .paar .zweit + .zweit { margin-left: calc(var(--e) * 10); flex: 0 0 34%; }
+
+/* Blatt: Sammelbuch, Einstellungen, Pause */
+#blatt { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(4, 18, 16, .72); }
+.bogen { top: calc(var(--e) * 18 + env(safe-area-inset-top)); bottom: calc(var(--e) * 18 + env(safe-area-inset-bottom)); width: calc(var(--e) * 369); background: var(--tafel); border-radius: calc(var(--e) * 32); display: flex; flex-direction: column; box-shadow: inset 0 0 0 calc(var(--e) * 1.5) rgba(255, 246, 227, .12); }
+.bogen header { display: flex; align-items: center; justify-content: space-between; padding: calc(var(--e) * 16) calc(var(--e) * 14) calc(var(--e) * 10) calc(var(--e) * 22); } .bogen h2 { font-size: calc(var(--e) * 25); }
+#blattInhalt { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: calc(var(--e) * 4) calc(var(--e) * 20) calc(var(--e) * 24); }
+.kurz .bogen { top: 50%; bottom: auto; transform: translate(-50%, -50%); max-height: 94%; }
+.buch { display: flex; flex-wrap: wrap; margin: calc(var(--e) * 12) calc(var(--e) * -6) 0; } .buch button { width: calc(50% - var(--e) * 12); margin: calc(var(--e) * 6); border-radius: calc(var(--e) * 24); background: rgba(6, 24, 21, .55); padding: calc(var(--e) * 8) calc(var(--e) * 4) calc(var(--e) * 14); text-align: center; } .buch canvas { width: calc(var(--e) * 132); height: calc(var(--e) * 116); display: block; margin: 0 auto; }
+.buch b { display: block; font: 400 calc(var(--e) * 15)/1.25 "Archivo Black Z", sans-serif; } .buch small { font-size: calc(var(--e) * 13); color: var(--leise); } .buch .fehlt b { color: var(--leise); }
+.schalter { display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: calc(var(--e) * 54); font-weight: 800; font-size: calc(var(--e) * 16); border-bottom: calc(var(--e) * 1) solid rgba(255, 246, 227, .12); text-align: left; }
+.schalter i { width: calc(var(--e) * 52); height: calc(var(--e) * 30); border-radius: calc(var(--e) * 15); background: rgba(255, 246, 227, .2); position: relative; flex: none; transition: background .16s; } .schalter i::after { content: ""; position: absolute; left: calc(var(--e) * 3); top: calc(var(--e) * 3); width: calc(var(--e) * 24); height: calc(var(--e) * 24); border-radius: 50%; background: var(--creme); transition: transform .16s; } .schalter[aria-checked=true] i { background: #6fbf3f; } .schalter[aria-checked=true] i::after { transform: translateX(calc(var(--e) * 22)); }
+#blattInhalt h3 { font: 400 calc(var(--e) * 17)/1.3 "Archivo Black Z", sans-serif; margin: calc(var(--e) * 22) 0 calc(var(--e) * 4); } #blattInhalt p { color: var(--leise); } #blattInhalt p + p { margin-top: calc(var(--e) * 8); }
+#meldung { z-index: 3; position: absolute; left: 50%; top: calc(var(--fuss) * 1px); transform: translate(-50%, -20%) scale(.92); background: var(--creme); color: var(--tinte); font-weight: 800; border-radius: calc(var(--e) * 26); padding: calc(var(--e) * 12) calc(var(--e) * 22); width: -webkit-max-content; width: max-content; max-width: calc(var(--e) * 350); text-align: center; line-height: 1.25; opacity: 0; transition: transform .3s, opacity .3s; pointer-events: none; } #meldung.da { transform: translate(-50%, -50%); opacity: 1; }
+#quer { display: none; position: absolute; left: 6%; top: 50%; width: 22%; transform: translateY(-50%); text-align: center; font-size: 15px; line-height: 1.35; font-weight: 800; color: var(--leise); }
+@media (orientation: landscape) and (max-height: 480px) { #quer { display: block; } }
+#mass { position: absolute; visibility: hidden; width: 0; height: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+body.laden .saeule, body.laden #leinwand { opacity: 0; } #leinwand, #start { transition: opacity .35s; }
+.ruhig #fund .strahlen, .ruhig #fundBild, .ruhig #karte .innen, .ruhig #punkte, .ruhig #blitzKnopf { animation: none; }

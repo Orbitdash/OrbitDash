@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Zoobst</title>
+<link rel="canonical" href="https://muratyilmaz575-alt.github.io/OrbitDash/zoobst/">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zoobst">
+<meta property="og:title" content="Zoobst: Obst trifft Zoo">
+<meta property="og:description" content="Kirschnecke, Tomatiger, Walmelone: Zwei gleiche Tiere verschmelzen zum nächsten. Wie weit kommst du?">
+<meta property="og:url" content="https://muratyilmaz575-alt.github.io/OrbitDash/zoobst/">
+<meta property="og:image" content="https://muratyilmaz575-alt.github.io/OrbitDash/zoobst/bilder/teilen.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="bilder/icon-192.png">
+<link rel="apple-touch-icon" href="bilder/icon-180.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Obst trifft Zoo: Lass Obst-Tiere in die Kiste fallen. Zwei gleiche verschmelzen zum nächsten.">
+<meta name="theme-color" content="#0a1c1a">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zoobst">
+<link rel="preload" href="schrift/archivo-black.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="stil.css?v=10">
+</head>
+<body class="laden">
+<div id="haus" aria-hidden="true"></div><div id="mass" aria-hidden="true"></div>
+<canvas id="leinwand" tabindex="0" aria-label="Spielfeld: ziehen und loslassen, um ein Tier fallen zu lassen. Tastatur: Pfeile und Leertaste."></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></symbol>
+  <symbol id="i-zu" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-blitz" viewBox="0 0 24 24"><path d="M13.4 2.2 4.8 13.3c-.4.5 0 1.2.6 1.2h5.1l-1.1 7.1c-.1.8.9 1.2 1.4.6l8.5-11.2c.4-.5 0-1.2-.6-1.2h-5.2l1.2-7c.1-.8-.8-1.3-1.3-.6z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-buch" viewBox="0 0 24 24"><path d="M12 6.4C10 5 7.200 4.500 4 4.700v13.300c3.200-.2 6 .3 8 1.700 2-1.400 4.800-1.900 8-1.700V4.700c-3.200-.2-6 .3-8 1.700zM12 6.400v13.200"/></symbol>
+  <symbol id="i-regler" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h2M12 16h8"/><circle cx="16" cy="8" r="2.600"/><circle cx="9" cy="16" r="2.600"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM8 3.500v5M16 3.500v5M4 11.500h16"/></symbol>
+</svg>
+
+<div id="kopf" class="saeule" hidden>
+  <button id="pauseKnopf" class="rund" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+  <button id="blitzKnopf" class="rund blitz" aria-label="Blitz"><svg class="ring" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><circle id="blitzRing" cx="24" cy="24" r="21"/></svg><svg class="bolzen"><use href="#i-blitz"/></svg><b id="blitzZahl">1</b></button>
+  <div id="stand"><output id="punkte">0</output><div id="rekordZeile"></div></div>
+  <div id="danach" aria-hidden="true"><span>Danach</span></div>
+</div>
+<div id="hinweis" class="saeule" role="status"></div>
+
+<section id="start" class="saeule" aria-label="Startbildschirm">
+  <h1 aria-label="Zoobst"><img src="bilder/logo.webp" alt="" width="1000" height="181"><i class="pupille links"></i><i class="pupille rechts"></i></h1>
+  <p id="spruch">Obst trifft Zoo</p>
+  <div class="unten">
+    <button id="spielenKnopf" class="gross">Spielen</button>
+    <button id="tagKnopf" class="zweit"><svg><use href="#i-tag"/></svg><span>Tagesrunde<small id="tagText"></small></span></button>
+    <nav aria-label="Menü"><button id="buchKnopf"><svg><use href="#i-buch"/></svg><span>Sammelbuch</span></button><button id="optionenKnopf"><svg><use href="#i-regler"/></svg><span>Einstellungen</span></button></nav>
+  </div>
+</section>
+
+<section id="fund" role="dialog" aria-modal="true" aria-labelledby="fundName" hidden>
+  <div class="strahlen" aria-hidden="true"></div>
+  <div class="saeule mitte">
+    <p id="fundTitel">Neu entdeckt</p>
+    <canvas id="fundBild" width="10" height="10" aria-hidden="true"></canvas>
+    <h2 id="fundName" class="aufkleber"></h2>
+    <p id="fundAus"></p>
+    <p id="fundSpruch"></p>
+    <button id="fundWeiter" class="gross">Weiter</button>
+  </div>
+</section>
+
+<section id="karte" class="saeule" role="dialog" aria-modal="true" aria-labelledby="karteTitel" hidden>
+  <div class="innen">
+    <h2 id="karteTitel"></h2>
+    <div id="kartePunkte"></div>
+    <p id="karteRekord"></p>
+    <div class="best"><canvas id="karteBild" width="10" height="10" aria-hidden="true"></canvas><div><small>Größtes Tier</small><strong id="karteTier"></strong><span id="karteWuerfe"></span><span id="karteBlitze"></span></div></div>
+    <button id="nochmalKnopf" class="gross">Nochmal</button>
+    <div class="paar"><button id="teilenKnopf" class="zweit">Ergebnis teilen</button><button id="menueKnopf" class="zweit">Menü</button></div>
+  </div>
+</section>
+
+<section id="blatt" role="dialog" aria-modal="true" aria-labelledby="blattTitel" hidden>
+  <div class="saeule bogen"><header><h2 id="blattTitel"></h2><button id="blattZu" class="rund" aria-label="Schließen"><svg><use href="#i-zu"/></svg></button></header><div id="blattInhalt"></div></div>
+</section>
+
+<p id="quer" aria-hidden="true">Dreh dein Handy hochkant, dann ist alles größer.</p>
+<div id="meldung" role="status"></div>
+<script src="tiere.js?v=10"></script>
+<script src="kern.js?v=10"></script>
+<script src="ton.js?v=10"></script>
+<script src="spiel.js?v=10"></script>
+</body>
+</html>
