@@ -5,7 +5,7 @@
 'use strict';
 
 /* ============================== 1 Grundlagen ============================== */
-const VERSION = '5.1';
+const VERSION = '5.2';
 const SEITE = location.hostname.endsWith('github.io') ? location.origin + location.pathname : 'https://muratyilmaz575-alt.github.io/OrbitDash/';
 
 // Das Spielfeld rechnet in Einheiten statt in Pixeln. So fliegt es sich auf jedem Bildschirm gleich.
@@ -683,7 +683,7 @@ function blattOptionen() {
     iphone ? bau('p', { text: 'Am sichersten: In Safari auf Teilen tippen und „Zum Home-Bildschirm“ wählen. Danach das Spiel immer von dort öffnen.' }) : null,
     bau('div', { class: 'reihe', style: 'margin-top:12px' }, bau('button', { type: 'button', class: 'neben', style: 'background:var(--flaeche)', text: 'Code kopieren', klick: async () => { const c = sicherung(); if (await kopiere(c)) toast('Code kopiert. Heb ihn gut auf.'); else { code.value = c; code.select(); toast('Markiere den Code und kopiere ihn'); } } })),
     bau('div', { class: 'feld' }, code, bau('button', { type: 'button', class: 'neben', text: 'Laden', klick: async () => { const s = ausSicherung(code.value); if (!s) { if (await istErfinderCode(code.value)) return werdeErfinder(); Ton.effekt('nein'); toast('Dieser Code ist nicht gültig'); return; } if (stand.erfinder) s.erfinder = true; stand = pruefeStand(s); speichere(); toast('Spielstand geladen'); ladeAlles([...weltBilder(welt()), ...grundBilder()]).then(() => { setzeWelt(); raeumeAuf(); }); blattOptionen(); } })),
-    bau('h3', { text: 'Datenschutz' }), bau('p', { text: 'Orbit Dash hat kein Konto, keine Werbung und kein Tracking. Rekord, Coins, Name und Duelle bleiben auf deinem Gerät.' }), bau('p', { class: 'klein', style: 'margin-top:18px', text: 'Version ' + VERSION + (ablage.geht ? '' : '. Dein Browser erlaubt kein Speichern, der Stand geht beim Schließen verloren.') })]);
+    bau('h3', { text: 'Datenschutz' }), bau('p', { text: 'Orbit Dash hat kein Konto, keine Werbung und kein Tracking. Rekord, Coins, Name und Duelle bleiben auf deinem Gerät.' }), bau('p', { text: 'Die Seite liegt bei GitHub. Beim Laden sieht GitHub deine IP-Adresse, so wie jeder Anbieter, bei dem eine Webseite liegt.' }), bau('p', { class: 'klein', style: 'margin-top:18px', text: 'Version ' + VERSION + (ablage.geht ? '' : '. Dein Browser erlaubt kein Speichern, der Stand geht beim Schließen verloren.') })]);
 }
 // Erfinder-Code: öffnet alle Figuren und Welten. Hier steht nur die Prüfsumme, aus ihr lässt sich der Code nicht ablesen.
 const ERFINDER_SUMME = '07b88a59565275b0e0a14230130ab6f63ed2cb4d763f70411fa0d0630fee44ec';
