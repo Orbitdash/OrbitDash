@@ -5,13 +5,13 @@
 'use strict';
 
 /* ============================== 1 Grundlagen ============================== */
-const VERSION = '5.0';
+const VERSION = '5.1';
 const SEITE = location.hostname.endsWith('github.io') ? location.origin + location.pathname : 'https://muratyilmaz575-alt.github.io/OrbitDash/';
 
 // Das Spielfeld rechnet in Einheiten statt in Pixeln. So fliegt es sich auf jedem Bildschirm gleich.
 const FELD_H = 660, FELD_B = 393;
 const TAKT = 1 / 120;                 // fester Rechentakt, unabhängig von 60 oder 120 Hz
-const SCHWERKRAFT = 1010, SPRUNG = 322, FALL_MAX = 400; // Flug wie bei Flappy Bird, umgerechnet auf die Größe der Figur
+const SCHWERKRAFT = 715, SPRUNG = 302, FALL_MAX = 440; // weicher Flug wie in Version 4; schwerer wird es nur durch die Balken
 const RADIUS = 11, NACHSICHT = 2;     // Trefferfläche der Figur und kleine Kulanz am Balken
 const BALKEN_B = 58, BODEN = 58;
 
@@ -135,12 +135,12 @@ function raeumeAuf() { // nicht gebrauchte Welten freigeben, damit ältere Handy
 /* ============================== 5 Bauplan der Balken ============================== */
 // Tempo und Lücke hängen nur von der Balkennummer ab. Der Abstand wird als Weg festgelegt, nicht als Zeit:
 // Eine Zeitlupe kann die Balken deshalb nie mehr zusammenschieben.
-const START_WEG = 330, DREI_LUFT = 4, DREI_STUFE = 14, DREI_PLUS = 26;
-const tempoFuer = n => 165 + 115 * (1 - Math.exp(-n / 32));   // Einheiten je Sekunde
-const lueckeFuer = n => 85 + 7 * Math.exp(-n / 45) + 18 * Math.exp(-n / 4); // Höhe der Öffnung: die ersten Balken freundlich, dann eng
-const taktFuer = n => 1.05 + 0.19 * Math.exp(-n / 20);        // Sekunden von Balken zu Balken
-const weiteFuer = n => 62 + 32 * (1 - Math.exp(-n / 12));     // wie weit die Öffnung wandert
-const stufeFuer = n => 90 + 50 * (1 - Math.exp(-n / 15));     // größter Höhenunterschied zum vorigen Balken
+const START_WEG = 330, DREI_LUFT = 4, DREI_STUFE = 16, DREI_PLUS = 24;
+const tempoFuer = n => 160 + 130 * (1 - Math.exp(-n / 30));   // Einheiten je Sekunde
+const lueckeFuer = n => 100 + 18 * Math.exp(-n / 30) + 24 * Math.exp(-n / 6); // Höhe der Öffnung: 142 am Anfang, 117 bei Balken 10, 105 bei Balken 40
+const taktFuer = n => 1.05 + 0.23 * Math.exp(-n / 18);        // Sekunden von Balken zu Balken
+const weiteFuer = n => 60 + 32 * (1 - Math.exp(-n / 14));     // wie weit die Öffnung wandert
+const stufeFuer = n => 90 + 52 * (1 - Math.exp(-n / 17));     // größter Höhenunterschied zum vorigen Balken
 
 function bauplan(saat) {
   let nr = 0, x = START_WEG, y = 0, sperre = 0, seitSchild = 99, bisExtra = 6 + Math.floor(zufall(saat, 0, 90) * 3);
@@ -172,10 +172,10 @@ function bauplan(saat) {
 }
 
 /* ============================== 6 Lauf ============================== */
-const lauf = { status: 'laden', modus: 'normal', saat: 0, duell: null, fern: 0, fernAlt: 0, punkte: 0, coins: 0, tempo: 165, bremse: 1, zeit: 0, balken: [], naechster: null, rekordVorher: 0, rekordGemeldet: false, serie: 0, crash: 0, grund: '' };
+const lauf = { status: 'laden', modus: 'normal', saat: 0, duell: null, fern: 0, fernAlt: 0, punkte: 0, coins: 0, tempo: 160, bremse: 1, zeit: 0, balken: [], naechster: null, rekordVorher: 0, rekordGemeldet: false, serie: 0, crash: 0, grund: '' };
 const fig = { y: 0, yAlt: 0, vy: 0, dreh: 0, druck: 0, schild: false, schutz: 0, schutzBalken: null };
 const extra = { zeitlupe: 0, doppelt: 0 };
-const ZEITLUPE = 4.4, DOPPELT = 7, ZEITLUPE_TEMPO = 0.7;
+const ZEITLUPE = 4.4, DOPPELT = 7, ZEITLUPE_TEMPO = 0.55;
 
 function neuerLauf(modus = 'normal', saat = neueSaat(), duell = null, mitSprung = false) {
   Object.assign(lauf, { status: 'lauf', modus, saat: saat >>> 0, duell, fern: 0, fernAlt: 0, punkte: 0, coins: 0, tempo: tempoFuer(0), bremse: 1, zeit: 0, balken: [], naechster: bauplan(saat >>> 0), rekordVorher: stand.best, rekordGemeldet: false, serie: 0, crash: 0, grund: '', wartet: !mitSprung });
@@ -220,14 +220,14 @@ function schritt(dt) {
   if (lauf.status !== 'lauf') return;
   if (lauf.wartet) { lauf.fern = 0; fig.y = Math.sin(lauf.zeit * 3.4) * 9; fig.vy = 0; fig.dreh = 0; baueWeiter(); return; }
 
-  // Tempo: steigt sanft. In der Zeitlupe laufen Welt und Figur gemeinsam langsamer; sie endet ganz allmählich, damit der Rhythmus nicht kippt
+  // Tempo: steigt sanft. In der Zeitlupe läuft nur die Welt langsamer, die Figur fliegt immer gleich
   extra.zeitlupe = Math.max(0, extra.zeitlupe - dt); extra.doppelt = Math.max(0, extra.doppelt - dt); fig.schutz = Math.max(0, fig.schutz - dt);
-  lauf.bremse = extra.zeitlupe > 0 ? Math.max(ZEITLUPE_TEMPO, lauf.bremse - 0.6 * dt) : Math.min(1, lauf.bremse + 0.08 * dt); const ft = dt * lauf.bremse;
+  lauf.bremse += ((extra.zeitlupe > 0 ? ZEITLUPE_TEMPO : 1) - lauf.bremse) * Math.min(1, dt * 7);
   lauf.tempo += (tempoFuer(lauf.punkte) - lauf.tempo) * Math.min(1, dt * 3);
-  lauf.fern += lauf.tempo * ft;
+  lauf.fern += lauf.tempo * lauf.bremse * dt;
 
-  fig.vy = Math.min(fig.vy + SCHWERKRAFT * ft, FALL_MAX); fig.y += fig.vy * ft; fig.druck = Math.max(0, fig.druck - dt * 5);
-  fig.dreh += (klemme(fig.vy / 620, -0.42, 0.75) - fig.dreh) * Math.min(1, dt * (fig.vy < 0 ? 18 : 6));
+  fig.vy = Math.min(fig.vy + SCHWERKRAFT * dt, FALL_MAX); fig.y += fig.vy * dt; fig.druck = Math.max(0, fig.druck - dt * 5);
+  fig.dreh += (klemme(fig.vy / 700, -0.42, 0.75) - fig.dreh) * Math.min(1, dt * (fig.vy < 0 ? 18 : 6));
   const decke = -feldMitte() + 14; if (fig.y < decke) { fig.y = decke; fig.vy = Math.max(fig.vy, 0); } // oben nur anstoßen, nicht verlieren
   baueWeiter();
 
@@ -240,7 +240,7 @@ function schritt(dt) {
       if (t) {
         if (fig.schild) nutzeSchild(b, t);
         if (fig.schutzBalken === b || fig.schutz > 0) { // geschützt: an der Kante entlanggleiten statt verlieren
-          fig.y = klemme(fig.y, t.oben + t.r, t.unten - t.r); fig.vy = t.seite < 0 ? Math.max(fig.vy, 40) : Math.min(fig.vy, -190);
+          fig.y = klemme(fig.y, t.oben + t.r, t.unten - t.r); fig.vy = t.seite < 0 ? Math.max(fig.vy, 40) : Math.min(fig.vy, -150);
         } else return absturz('balken');
       }
       if (b.x + b.laenge < lauf.fern) { b.passiert = true; punkt(b); }
@@ -281,7 +281,7 @@ function nutzeSchild(b) {
   ringe.push({ x: lauf.fern, y: fig.y, alter: 0, gross: true }); funkenregen(lauf.fern, fig.y, ['#b8ffd2', '#5cf09a', '#ffffff'], 26, 190); summen(25);
 }
 function absturz(grund) {
-  Object.assign(lauf, { status: 'crash', crash: 0, grund }); fig.vy = grund === 'boden' ? -150 : -210; fig.schutzBalken = null;
+  Object.assign(lauf, { status: 'crash', crash: 0, grund }); fig.vy = grund === 'boden' ? -120 : -170; fig.schutzBalken = null;
   wackeln = 1; blitz = 1; standbild = wenigBewegung || stand.ruhig ? 0 : 0.07; summen(45);
   Ton.effekt('crash'); Ton.farbe('crash'); Ton.kraft(0);
   const f = figurArt(); funkenregen(lauf.fern, fig.y, [...f.schweif, '#ffffff'], 44, 260); ringe.push({ x: lauf.fern, y: fig.y, alter: 0, gross: true });
@@ -596,7 +596,7 @@ function zeigeEnde() {
   if (n) { const i = bau('i'); f.replaceChildren(bau('div', { class: 'zeile' }, bau('span', { text: n.name }), bau('span', { text: stand.coins >= n.preis ? 'Jetzt im Shop holen' : 'noch ' + coins(n.preis - stand.coins) })), bau('div', { class: 'balken' }, i)); i.style.width = klemme((stand.coins - lauf.coins) / n.preis, 0, 1) * 100 + '%'; requestAnimationFrame(() => requestAnimationFrame(() => { i.style.width = klemme(stand.coins / n.preis, 0, 1) * 100 + '%'; })); }
   zeigeLage('ende'); e.classList.remove('auf'); void e.offsetWidth; e.classList.add('auf'); if (neu && !lauf.rekordGemeldet) Ton.effekt('rekord');
 }
-function nochmal() { if (lauf.status !== 'ende' || performance.now() < endeSperre) return; const gleich = lauf.modus !== 'normal'; neuerLauf(lauf.modus, gleich ? lauf.saat : neueSaat(), lauf.duell, true); }
+function nochmal() { if (lauf.status !== 'ende' || performance.now() < endeSperre) return; const gleich = lauf.modus !== 'normal'; neuerLauf(lauf.modus, gleich ? lauf.saat : neueSaat(), lauf.duell); } // die Figur schwebt, bis man tippt
 
 /* ---- Blätter ---- */
 let blattVon = 'start', vorschauen = [];
@@ -678,7 +678,7 @@ function blattOptionen() {
   oeffne('optionen', 'Einstellungen', [
     schalter('Musik', stand.music, v => { stand.music = v; Ton.wecken(); Ton.musik(v); }), schalter('Effekte', stand.sound, v => { stand.sound = v; Ton.wecken(); Ton.effekte(v); }), navigator.vibrate ? schalter('Vibration', stand.vib, v => { stand.vib = v; }) : null, schalter('Weniger Bewegung', stand.ruhig, v => { stand.ruhig = v; }),
     bau('h3', { text: 'Dein Name' }), bau('p', { text: 'Steht in deiner Rangliste und in Duell-Links, die du verschickst.' }), bau('div', { class: 'feld' }, name),
-    bau('h3', { text: 'So spielst du' }), bau('p', { text: 'Ein Tipp hebt dich kurz an. Flieg durch die Öffnungen, jeder Balken bringt einen Punkt. Das Schild rettet dich einmal, die Uhr macht alles langsamer, die Doppelmünze verdoppelt deine Coins. Am Computer fliegst du mit der Leertaste, Pause ist P.' }),
+    bau('h3', { text: 'So spielst du' }), bau('p', { text: 'Ein Tipp hebt dich kurz an. Flieg durch die Öffnungen, jeder Balken bringt einen Punkt. Das Schild rettet dich einmal, die Uhr bremst die Welt, die Doppelmünze verdoppelt deine Coins. Am Computer fliegst du mit der Leertaste, Pause ist P.' }),
     bau('h3', { text: 'Spielstand sichern' }), bau('p', { text: 'Dein Spielstand liegt nur in diesem Browser. Safari kann ihn löschen, wenn du das Spiel länger nicht öffnest. Mit dem Code holst du alles zurück oder nimmst es auf ein anderes Gerät mit.' }),
     iphone ? bau('p', { text: 'Am sichersten: In Safari auf Teilen tippen und „Zum Home-Bildschirm“ wählen. Danach das Spiel immer von dort öffnen.' }) : null,
     bau('div', { class: 'reihe', style: 'margin-top:12px' }, bau('button', { type: 'button', class: 'neben', style: 'background:var(--flaeche)', text: 'Code kopieren', klick: async () => { const c = sicherung(); if (await kopiere(c)) toast('Code kopiert. Heb ihn gut auf.'); else { code.value = c; code.select(); toast('Markiere den Code und kopiere ihn'); } } })),
