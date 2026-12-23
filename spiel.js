@@ -6,7 +6,7 @@
 
 /* ============================== 1 Grundlagen ============================== */
 const VERSION = '5.2';
-const SEITE = location.hostname.endsWith('github.io') ? location.origin + location.pathname : 'https://muratyilmaz575-alt.github.io/OrbitDash/';
+const SEITE = location.hostname.endsWith('github.io') ? location.origin + location.pathname : 'https://orbitdash.github.io/OrbitDash/';
 
 // Das Spielfeld rechnet in Einheiten statt in Pixeln. So fliegt es sich auf jedem Bildschirm gleich.
 const FELD_H = 660, FELD_B = 393;

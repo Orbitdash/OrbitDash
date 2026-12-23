@@ -1,6 +1,6 @@
 # Zoobst
 
-Obst trifft Zoo: Zwei gleiche Tiere verschmelzen zum nächsten. Spielen: https://muratyilmaz575-alt.github.io/OrbitDash/zoobst/
+Obst trifft Zoo: Zwei gleiche Tiere verschmelzen zum nächsten. Spielen: https://orbitdash.github.io/OrbitDash/zoobst/
 
 ## Dateien
 

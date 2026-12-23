@@ -1,6 +1,6 @@
 # Orbit Dash
 
-Ein Tap, fünf Welten, dein Rekord. Spielen: https://muratyilmaz575-alt.github.io/OrbitDash/
+Ein Tap, fünf Welten, dein Rekord. Spielen: https://orbitdash.github.io/OrbitDash/
 
 ## Dateien
 
